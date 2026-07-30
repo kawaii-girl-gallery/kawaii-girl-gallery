@@ -159,6 +159,7 @@ class BaseProductAdmin(admin.ModelAdmin):
             if not f:
                 return JsonResponse({'status': 'error', 'message': 'ファイルがありません'}, status=400)
             raw_name = os.path.splitext(f.name)[0]
+            raw_name = re_mod.sub(r'_easel$', '', raw_name, flags=re_mod.IGNORECASE)
             g_match = re_mod.search(r'(G\d+)$', raw_name, re_mod.IGNORECASE)
             g_number = g_match.group(1) if g_match else None
             base_name = raw_name[:g_match.start()] if g_match else raw_name
