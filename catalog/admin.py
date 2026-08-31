@@ -105,8 +105,11 @@ class BaseProductAdmin(admin.ModelAdmin):
     search_fields = ('name',)
     actions = ['move_to_archive', 'restore_from_archive']
 
+    def _is_full_admin(self, request):
+        return request.user.is_superuser or request.user.username == 'kawaii-girlgallery'
+
     def has_change_permission(self, request, obj=None):
-        return request.user.is_staff
+        return self._is_full_admin(request) or super().has_change_permission(request, obj)
 
     def has_add_permission(self, request):
         return request.user.is_superuser or request.user.username == 'kawaii-girlgallery'
@@ -115,7 +118,7 @@ class BaseProductAdmin(admin.ModelAdmin):
         return request.user.is_superuser or request.user.username == 'kawaii-girlgallery'
 
     def has_view_permission(self, request, obj=None):
-        return request.user.is_staff
+        return self._is_full_admin(request) or super().has_view_permission(request, obj)
 
     def get_actions(self, request):
         actions = super().get_actions(request)
@@ -159,7 +162,6 @@ class BaseProductAdmin(admin.ModelAdmin):
             if not f:
                 return JsonResponse({'status': 'error', 'message': 'ファイルがありません'}, status=400)
             raw_name = os.path.splitext(f.name)[0]
-            raw_name = re_mod.sub(r'_easel$', '', raw_name, flags=re_mod.IGNORECASE)
             g_match = re_mod.search(r'(G\d+)$', raw_name, re_mod.IGNORECASE)
             g_number = g_match.group(1) if g_match else None
             base_name = raw_name[:g_match.start()] if g_match else raw_name
@@ -955,10 +957,15 @@ def character_pedia_view(request):
     page_title = "原作作品一覧" if mode == 'work' else "キャラクター一覧"
     app_config = apps.get_app_config('catalog')
     app_config.verbose_name = "一覧表"
+    is_admin = request.user.is_superuser or request.user.username == 'kawaii-girlgallery'
+    show_a4 = is_admin or request.user.has_perm('catalog.view_show_productlist_a4')
+    show_tcg = is_admin or request.user.has_perm('catalog.view_show_productlist_tcg')
     context = {
         **admin.site.each_context(request),
         'title': page_title,
         'cl_class': 'pedia-mode', 
+        'show_a4': show_a4,
+        'show_tcg': show_tcg,
     }
     qs = Product.objects.filter(is_archived=False)
     data = {}
@@ -1245,7 +1252,6 @@ def record_sale_view(request):
         for i in items:
             Sale.objects.create(
                 product_name=i['name'],
-                product_id=i.get('product_id') or None,
                 price=i['price'],
                 category=i.get('category', ''),
                 buyer_name=buyer_name,
@@ -1260,13 +1266,11 @@ def record_sale_view(request):
         # 注文管理レコード作成
         from django.utils import timezone as tz
         product_names = '\n'.join([i['name'] for i in items])
-        product_ids = ','.join([str(i.get('product_id') or '') for i in items])
         OrderManagement.objects.create(
             order_number=order_number,
             buyer_name=buyer_name,
             total_price=total,
             product_names=product_names,
-            product_ids=product_ids,
             sold_at=tz.now(),
             platform=platform,
         )
@@ -1300,15 +1304,25 @@ def get_app_list(self, request, app_label=None):
     app_dict = self._build_app_dict(request, app_label)
     catalog = app_dict.get('catalog')
     is_admin = request.user.is_superuser or request.user.username == 'kawaii-girlgallery'
+    show_a4 = is_admin or request.user.has_perm('catalog.view_show_productlist_a4')
+    show_tcg = is_admin or request.user.has_perm('catalog.view_show_productlist_tcg')
     if not catalog: return list(app_dict.values()) if is_admin else []
     m_list = catalog['models']
     def get_m(name): return next((m for m in m_list if m['object_name'] == name), None)
     pedia_models = [{'name': '原作一覧', 'admin_url': '/admin/character-pedia/?mode=work'}, {'name': 'キャラクター一覧', 'admin_url': '/admin/character-pedia/?mode=char'}]
-    a4_models = [get_m('Show_ProductList_A4')]
-    if is_admin: a4_models.append(get_m('Z_Archive_A4'))
-    tcg_models = [get_m('Show_ProductList_TCG')]
-    if is_admin: tcg_models.append(get_m('Z_Archive_TCG'))
-    final_list = [{'name': '一覧表', 'app_label': 'catalog_pedia', 'models': pedia_models, 'has_module_permission': True}, {'name': 'A4サイズポスター', 'app_label': 'catalog_a4', 'models': a4_models, 'has_module_permission': True}, {'name': 'トレーディングカード', 'app_label': 'catalog_tcg', 'models': tcg_models, 'has_module_permission': True}]
+
+    final_list = [{'name': '一覧表', 'app_label': 'catalog_pedia', 'models': pedia_models, 'has_module_permission': True}]
+
+    if show_a4:
+        a4_models = [get_m('Show_ProductList_A4')]
+        if is_admin: a4_models.append(get_m('Z_Archive_A4'))
+        final_list.append({'name': 'A4サイズポスター', 'app_label': 'catalog_a4', 'models': a4_models, 'has_module_permission': True})
+
+    if show_tcg:
+        tcg_models = [get_m('Show_ProductList_TCG')]
+        if is_admin: tcg_models.append(get_m('Z_Archive_TCG'))
+        final_list.append({'name': 'トレーディングカード', 'app_label': 'catalog_tcg', 'models': tcg_models, 'has_module_permission': True})
+
     if is_admin:
         lib_models = [{'name': 'ユーザー認証', 'admin_url': '/admin/auth/user/'}, {'name': '売上ダッシュボード', 'admin_url': '/admin/sales-dashboard/'}, {'name': 'インサイト分析', 'admin_url': '/admin/analysis-sheet/'}, {'name': '注文管理', 'admin_url': '/admin/order-management/'}]
         if get_m('Sale'): lib_models.append(get_m('Sale'))
