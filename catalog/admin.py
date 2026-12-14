@@ -73,6 +73,35 @@ COMMON_STYLE = """
 </style>
 """
 
+# ======================================================================
+# 商品名のルール： 「キャラ名 作品名 管理番号」
+#   ファイル名例: 鹿野千夏 アオのハコ A4 ファンアート miku003506
+#   → 商品名  : 鹿野千夏 アオのハコ miku003506
+#   ・管理番号 … 末尾の「英字＋数字」（G075650 / miku003506 など）
+#   ・STOP_WORDS を含む語が出たら、そこから後ろ（管理番号の前まで）は商品名に入れない
+# ======================================================================
+ID_RE = re.compile(r'^[A-Za-z]+\d{4,}$')
+ID_TAIL_RE = re.compile(r'([A-Za-z]+\d{4,})(?:_easel)?$', re.IGNORECASE)
+STOP_WORDS = ('同人', 'A4', 'ファンアート', 'ポスター')
+
+
+def is_stop_word(part):
+    """商品名から外す語（同人・A4・ファンアート・ポスター など）ならTrue"""
+    return any(w in part for w in STOP_WORDS)
+
+
+def name_parts_until_stop(parts):
+    """キャラ名・作品名の部分だけを取り出す（STOP_WORDS か 管理番号 が出たら終了）"""
+    out = []
+    for part in parts:
+        if not part:
+            continue
+        if is_stop_word(part) or ID_RE.match(part):
+            break
+        out.append(part)
+    return out
+
+
 class MultipleFileInput(forms.FileInput):
     allow_multiple_selected = True
 
@@ -162,15 +191,13 @@ class BaseProductAdmin(admin.ModelAdmin):
             if not f:
                 return JsonResponse({'status': 'error', 'message': 'ファイルがありません'}, status=400)
             raw_name = os.path.splitext(f.name)[0]
-            g_match = re_mod.search(r'(G\d+)$', raw_name, re_mod.IGNORECASE)
-            g_number = g_match.group(1) if g_match else None
-            base_name = raw_name[:g_match.start()] if g_match else raw_name
+            id_match = ID_TAIL_RE.search(raw_name)
+            id_number = id_match.group(1) if id_match else None
+            base_name = raw_name[:id_match.start()] if id_match else raw_name
             parts = re_mod.split(r'[ _　]', base_name)
-            name_parts = []
-            for part in parts:
-                if '同人' in part: break
-                if part: name_parts.append(part)
-            if g_number: name_parts.append(g_number)
+            # キャラ名・作品名だけ残し、「A4 ファンアート」「同人」などは外す
+            name_parts = name_parts_until_stop(parts)
+            if id_number: name_parts.append(id_number)
             product_name = ' '.join(name_parts)
             product = Product(name=product_name, category=cat, price=pr, image=f, duration_days=duration_days)
             product.save(add_watermark=add_watermark)
@@ -191,7 +218,7 @@ class BaseProductAdmin(admin.ModelAdmin):
         parts = obj.name.split(' ')
         if len(parts) >= 2:
             last = parts[-1]
-            if re_mod.match(r'^G\d+$', last, re_mod.IGNORECASE):
+            if ID_RE.match(last):
                 middle = '<br>'.join(parts[1:-1]) if len(parts) > 2 else (parts[1] if len(parts) > 1 else '')
                 return format_html(
                     '<div style="font-weight:800; text-align:center; line-height:1.8;">{}<br>{}<br><span style="color:#aaa;font-size:12px;">{}</span></div>',
@@ -250,11 +277,7 @@ class BaseProductAdmin(admin.ModelAdmin):
                 char_counts[char_name] = char_counts.get(char_name, 0) + 1
             
             if len(parts) > 1:
-                work_parts = []
-                for part in parts[1:]:
-                    if "同人" in part: break
-                    if re.match(r'^G\d+$', part, re.IGNORECASE): break  # G数字除去
-                    work_parts.append(part)
+                work_parts = name_parts_until_stop(parts[1:])  # 同人・A4・管理番号などで終了
                 work_name = " ".join(work_parts).strip() if work_parts else "単体作品"
                 if work_name:
                     work_counts[work_name] = work_counts.get(work_name, 0) + 1
@@ -974,10 +997,7 @@ def character_pedia_view(request):
         if mode == 'work':
             work_parts = []
             if len(parts) > 1:
-                for part in parts[1:]:
-                    if "同人" in part: break
-                    if re.match(r'^G\d+$', part, re.IGNORECASE): break  # G数字除去
-                    work_parts.append(part)
+                work_parts = name_parts_until_stop(parts[1:])  # 同人・A4・管理番号などで終了
             key = " ".join(work_parts).strip() if work_parts else "単体作品"
         else:
             char_name = parts[0] if parts else "不明"
@@ -1056,10 +1076,7 @@ def analysis_sheet_view(request):
             # 作品名：同人・G数字で終了
             work_parts = []
             if len(parts) > 1:
-                for part in parts[1:]:
-                    if "同人" in part: break
-                    if re.match(r'^G\d+$', part, re.IGNORECASE): break
-                    work_parts.append(part)
+                work_parts = name_parts_until_stop(parts[1:])  # 同人・A4・管理番号などで終了
             w = " ".join(work_parts).strip() if work_parts else "単体作品"
             if c not in char_s: char_s[c] = {'count': 0, 'revenue': 0}
             char_s[c]['count'] += 1; char_s[c]['revenue'] += s.price
