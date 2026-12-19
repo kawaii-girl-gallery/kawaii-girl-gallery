@@ -1298,6 +1298,50 @@ def record_sale_view(request):
     return JsonResponse({'status': 'error'}, status=405)
 
 
+def has_management_id(name):
+    """商品名の最後が管理番号（英字＋数字4桁以上）ならTrue"""
+    parts = [p for p in re.split(r'[ _　]', name or '') if p]
+    return bool(parts) and bool(ID_RE.match(parts[-1]))
+
+
+def no_id_products_view(request):
+    """管理番号がない商品の一覧と一括削除"""
+    if not (request.user.is_superuser or request.user.username == 'kawaii-girlgallery'):
+        return redirect('/admin/')
+
+    labels = {'A4': 'A4ポスター', 'TCG': 'トレカ'}
+    category = request.POST.get('category') or request.GET.get('category') or 'TCG'
+    if category not in ('A4', 'TCG', 'all'):
+        category = 'TCG'
+
+    def targets(cat):
+        qs = Product.objects.all() if cat == 'all' else Product.objects.filter(category=cat)
+        return [p for p in qs.order_by('-created_at') if not has_management_id(p.name)]
+
+    if request.method == 'POST' and request.POST.get('agree') == 'yes':
+        ids = [p.id for p in targets(category)]
+        deleted = 0
+        # 1件ずつ削除（ImageKitの画像も一緒に消える）
+        for p in Product.objects.filter(id__in=ids):
+            p.delete()
+            deleted += 1
+        return redirect(f'/admin/no-id-products/?category={category}&deleted={deleted}')
+
+    items = targets(category)
+    counts = {c: len(targets(c)) for c in ('A4', 'TCG')}
+    return render(request, 'admin/catalog/no_id_products.html', {
+        **admin.site.each_context(request),
+        'title': '管理番号チェック',
+        'category': category,
+        'category_label': labels.get(category, 'すべて'),
+        'counts': counts,
+        'total': counts['A4'] + counts['TCG'],
+        'items': items[:300],
+        'item_count': len(items),
+        'deleted': request.GET.get('deleted'),
+    })
+
+
 def get_custom_urls(self):
     return [
         path('sales-dashboard/', self.admin_view(sales_dashboard_view)),
@@ -1307,6 +1351,7 @@ def get_custom_urls(self):
         path('order-receipt/<str:order_number>/', order_receipt_view, name='order_receipt'),
         path('order-management/', self.admin_view(order_management_view)),
         path('order-management/update/', self.admin_view(order_management_update_view)),
+        path('no-id-products/', self.admin_view(no_id_products_view)),
     ] + self.get_urls_original()
 
 if not hasattr(admin.AdminSite, 'get_urls_original'):
@@ -1344,7 +1389,7 @@ def get_app_list(self, request, app_label=None):
         final_list.append({'name': 'トレーディングカード', 'app_label': 'catalog_tcg', 'models': tcg_models, 'has_module_permission': True})
 
     if is_admin:
-        lib_models = [{'name': 'ユーザー認証', 'admin_url': '/admin/auth/user/'}, {'name': '売上ダッシュボード', 'admin_url': '/admin/sales-dashboard/'}, {'name': 'インサイト分析', 'admin_url': '/admin/analysis-sheet/'}, {'name': '注文管理', 'admin_url': '/admin/order-management/'}, {'name': '読みがな辞書', 'admin_url': '/admin/catalog/namereading/'}]
+        lib_models = [{'name': 'ユーザー認証', 'admin_url': '/admin/auth/user/'}, {'name': '売上ダッシュボード', 'admin_url': '/admin/sales-dashboard/'}, {'name': 'インサイト分析', 'admin_url': '/admin/analysis-sheet/'}, {'name': '注文管理', 'admin_url': '/admin/order-management/'}, {'name': '読みがな辞書', 'admin_url': '/admin/catalog/namereading/'}, {'name': '管理番号チェック', 'admin_url': '/admin/no-id-products/'}]
         if get_m('Sale'): lib_models.append(get_m('Sale'))
         final_list.append({'name': '図鑑管理', 'app_label': 'catalog_admin_custom', 'models': lib_models, 'has_module_permission': True})
     return final_list
