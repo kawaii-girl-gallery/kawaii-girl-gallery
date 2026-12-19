@@ -32,17 +32,32 @@
         .save-notice strong { color: #ff4d94; font-size: 14px; display: block; margin-bottom: 5px; }
         .pdf-btn { display: block; width: 100%; margin-top: 20px; padding: 15px; background: #ff4d94; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 900; cursor: pointer; font-family: inherit; }
         .pdf-btn:hover { background: #ff70a8; }
+        .header h1 .brand {
+            background: linear-gradient(to right, #ff69b4, #2684ff, #f0ad4e);  /* サイトと同じグラデーション */
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent; color: transparent;
+        }
+        .close-btn { display: block; width: 100%; margin-top: 12px; padding: 13px; background: #fff; color: #555; border: 2px solid #ddd; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .img-btn { background: #2684ff; }
+        .img-btn:disabled { background: #9bbcf0; cursor: default; }
+        .back-btn { display: block; margin-top: 12px; padding: 12px; text-align: center; color: #888; font-size: 14px; text-decoration: none; }
+        .is-mobile .pdf-btn.pc-only, .mobile-only { display: none; }
+        .is-mobile .mobile-only { display: block; }
+        .save-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.85); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .save-overlay p { color: #fff; font-size: 14px; font-weight: 700; margin-bottom: 12px; text-align: center; line-height: 1.6; }
+        .save-overlay img { max-width: 100%; max-height: 75vh; border-radius: 8px; -webkit-touch-callout: default; }
+        .save-overlay button { margin-top: 14px; padding: 10px 28px; border: 0; border-radius: 20px; background: #fff; font-family: inherit; font-weight: 700; }
         @media print {
             body { background: #fff; padding: 0; }
             .receipt { box-shadow: none; }
-            .pdf-btn { display: none; }
+            .pdf-btn, .back-btn, .close-btn { display: none !important; }
         }
     </style>
 </head>
 <body>
     <div class="receipt" id="receipt">
         <div class="header">
-            <h1>💕 kawaii女の子図鑑</h1>
+            <h1>💕 <span class="brand">kawaii女の子図鑑</span></h1>
             <p>お迎え証明書</p>
         </div>
 
@@ -86,18 +101,109 @@
         <div class="save-notice">
             <strong>📌 必ずこのページを控えておいてください</strong>
             <p>
-                このタブを保存 / スクリーンショットを撮る /<br>
-                PDFダウンロードのいずれかで保存してください。
+                <span class="pc-text">このタブを保存 / スクリーンショットを撮る /<br>
+                PDFダウンロードのいずれかで保存してください。</span>
+                <span class="mobile-text" style="display:none;">下の「画像で保存」ボタンか、<br>
+                スクリーンショットで保存してください。</span>
             </p>
         </div>
 
-        <button class="pdf-btn" onclick="downloadPDF()">📄 PDFダウンロード</button>
+        <button class="pdf-btn img-btn mobile-only" id="img-btn" data-html2canvas-ignore disabled>📷 画像を準備中…</button>
+        <button class="pdf-btn pc-only" onclick="downloadPDF()" data-html2canvas-ignore>📄 PDFダウンロード</button>
+        <button class="close-btn" type="button" onclick="closeReceipt()" data-html2canvas-ignore>✕ 閉じて戻る</button>
     </div>
 
     <script>
         function downloadPDF() {
             window.print();
         }
+
+        // 閉じて戻る：PCでは別タブで開いているのでタブを閉じる。閉じられないときは商品一覧へ
+        function closeReceipt() {
+            var ua = navigator.userAgent;
+            var mobile = /iPhone|iPod|iPad|Android|Mobile/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+            var back = mobile ? '/app/' : '/admin/';
+            if (window.opener && !window.opener.closed) {
+                window.close();
+                setTimeout(function () { location.href = back; }, 300);  // 閉じられなかったとき
+            } else {
+                location.href = back;
+            }
+        }
+
+        // ---- スマホ：お迎え証明書を画像にして保存（写真アプリに残せる） ----
+        (function () {
+            var ua = navigator.userAgent;
+            var mobile = /iPhone|iPod|iPad|Android|Mobile/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+            if (!mobile) return;
+            document.documentElement.classList.add('is-mobile');
+            document.querySelector('.pc-text').style.display = 'none';
+            document.querySelector('.mobile-text').style.display = 'inline';
+
+            var btn = document.getElementById('img-btn');
+            var fileName = 'お迎え証明書_{{ order_number }}.png';
+            var blob = null;
+
+            // 押した瞬間に共有画面を出せるよう、画像は先に作っておく
+            function prepare() {
+                if (!window.html2canvas) { btn.textContent = '📷 画像で保存'; btn.disabled = false; return; }
+                html2canvas(document.getElementById('receipt'), {
+                    scale: 2, backgroundColor: '#ffffff',
+                    // 画像ではグラデーション文字が描けないので、ピンク1色にする
+                    onclone: function (doc) {
+                        var b = doc.querySelector('.header h1 .brand');
+                        if (b) { b.style.background = 'none'; b.style.webkitTextFillColor = '#ff4d94'; b.style.color = '#ff4d94'; }
+                    }
+                })
+                    .then(function (canvas) {
+                        canvas.toBlob(function (b) {
+                            blob = b;
+                            btn.textContent = '📷 画像で保存';
+                            btn.disabled = false;
+                        }, 'image/png');
+                    })
+                    .catch(function () { btn.textContent = '📷 画像で保存'; btn.disabled = false; });
+            }
+
+            function showOverlay(url) {
+                // 最後の手段：画像を表示して長押しで保存してもらう
+                var o = document.createElement('div');
+                o.className = 'save-overlay';
+                o.innerHTML = '<p>画像を長押しして<br>「"写真"に保存」を選んでください</p>';
+                var img = new Image(); img.src = url; o.appendChild(img);
+                var close = document.createElement('button'); close.textContent = '閉じる';
+                close.onclick = function () { o.remove(); };
+                o.appendChild(close);
+                document.body.appendChild(o);
+            }
+
+            btn.addEventListener('click', function () {
+                if (!blob) { alert('画像を作れませんでした。スクリーンショットで保存してください。'); return; }
+                var file = new File([blob], fileName, { type: 'image/png' });
+                // iPhone・Android：共有メニューから「画像を保存」
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    navigator.share({ files: [file] }).catch(function (e) {
+                        if (e && e.name !== 'AbortError') showOverlay(URL.createObjectURL(blob));
+                    });
+                    return;
+                }
+                // それ以外：ダウンロード → だめなら長押し保存
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url; a.download = fileName;
+                document.body.appendChild(a); a.click(); a.remove();
+                if (/iPhone|iPad|iPod/.test(ua)) showOverlay(url);
+            });
+
+            var s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+            s.onload = function () {
+                // 文字のフォントが読み込まれてから画像にする
+                (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(prepare);
+            };
+            s.onerror = prepare;
+            document.head.appendChild(s);
+        })();
     </script>
 </body>
 </html>
