@@ -78,7 +78,7 @@
         <div class="notice">
             <strong>📦 ご案内</strong>
             <p>
-                上記の注文番号でヤフオクを検索してください。<br>
+                上記の注文番号で{% if platform %}<strong>{{ platform }}</strong>{% else %}ご指定のマーケット（メルカリ・ラクマ）{% endif %}を検索してください。<br>
                 <strong>24時間以内</strong>に出品いたします。
             </p>
         </div>

@@ -1135,8 +1135,11 @@ def order_receipt_view(request, order_number):
     total = sum(s.price for s in sales)
     buyer_name = sales.first().buyer_name
     sold_at = sales.first().sold_at
+    order = OrderManagement.objects.filter(order_number=order_number).first()
+    platform = order.platform if order else ''
     return render(request, 'admin/catalog/order_receipt.html', {
         'order_number': order_number,
+        'platform': platform,
         'sales': sales,
         'total': total,
         'buyer_name': buyer_name,
