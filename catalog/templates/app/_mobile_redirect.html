@@ -1,16 +1,19 @@
-{# =========================================================
-   今のPC用の商品一覧テンプレートの <head> の一番上に
-     {% include "app/_mobile_redirect.html" %}
-   を1行入れてください。
-   スマホ・タブレットだけ /app/ に移動し、PCは今まで通り表示されます。
-   ※ 管理画面やPOSなど、他のページには入れないでください。
-   ========================================================= #}
+{# 管理画面のトップと商品一覧だけ、スマホ・タブレットを /app/ に移動する。PCは今まで通り。 #}
 <script>
   (function () {
+    var path = location.pathname;
+    var targets = ['/admin/', '/admin/catalog/show_productlist_a4/', '/admin/catalog/show_productlist_tcg/'];
+    if (targets.indexOf(path) === -1) return;
+
+    // アプリの「PC版」ボタンから来たときは、このタブの間はPC画面のまま
+    try {
+      if (/[?&]pc=1/.test(location.search)) sessionStorage.setItem('kw_force_pc', '1');
+      if (sessionStorage.getItem('kw_force_pc') === '1') return;
+    } catch (e) {}
+
     var ua = navigator.userAgent;
-    // iPadは「Mac」のふりをするので、タッチ対応かどうかで見分ける
-    var iPadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    var iPadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1; // iPadはMacのふりをする
     var mobile = /iPhone|iPod|iPad|Android|Mobile/.test(ua) || iPadOS;
-    if (mobile) location.replace('/app/' + location.search);
+    if (mobile) location.replace('/app/');
   })();
 </script>

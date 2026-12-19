@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="KOREKAWAII">
+  <meta name="apple-mobile-web-app-title" content="kawaii図鑑">
   <script>
     // 端末の種類で決める（ウィンドウ幅ではなく画面の短い辺で判定するので、機種ごとにブレない）
     (function () {
@@ -17,34 +17,33 @@
   </script>
   <link rel="manifest" href="{% static 'app/manifest.json' %}">
   <link rel="apple-touch-icon" href="{% static 'app/icons/icon-192.png' %}">
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'app/app.css' %}">
-  <title>{% block title %}KOREKAWAII{% endblock %}</title>
+  <title>{% block title %}kawaii女の子図鑑{% endblock %}</title>
 </head>
-<body>
+<body oncontextmenu="return false;">
   <div class="app">
     <header class="app-header">
-      <a href="/app/" class="logo">KOREKAWAII</a>
+      <a href="/app/" class="logo">kawaii女の子図鑑</a>
     </header>
     {% block content %}{% endblock %}
   </div>
 
-  {# ↓ リンク先は既存のURLに合わせて変更してください #}
   <nav class="nav">
-    <a href="/app/" class="{% if request.path == '/app/' %}is-active{% endif %}">
+    <a href="/app/" class="is-active">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
       ホーム
     </a>
-    <a href="/cart/">
+    <button type="button" data-open-cart>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/></svg>
       カート
-    </a>
-    <a href="/orders/">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
-      お迎え履歴
+      <span class="badge" id="cart-badge" hidden>0</span>
+    </button>
+    <a href="/admin/?pc=1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>
+      PC版
     </a>
   </nav>
 
@@ -54,6 +53,7 @@
     <button class="install-btn" id="install-btn" hidden>追加</button>
     <button class="install-close" id="install-close" aria-label="閉じる">×</button>
   </div>
+  <div class="toast" id="toast"></div>
 
   <script src="{% static 'app/app.js' %}" defer></script>
 </body>

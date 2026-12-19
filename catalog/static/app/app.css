@@ -65,9 +65,23 @@ a { color: inherit; text-decoration: none; }
 }
 .logo { font-weight: 800; font-size: 18px; letter-spacing: .08em; color: var(--pink); }
 
-/* ---------- カテゴリタブ ---------- */
-.tabs {
+/* ---------- 検索・カテゴリ（ヘッダーの下に固定） ---------- */
+.toolbar {
   position: sticky; top: calc(var(--header-h) + var(--safe-top)); z-index: 19;
+  background: var(--bg);
+  padding-top: 8px;
+}
+.search { padding: 0 12px; }
+.search input {
+  width: 100%; height: 38px;
+  padding: 0 14px;
+  border: 1px solid #f0d3df; border-radius: 19px;
+  background: #fff; color: var(--text);
+  outline: none;
+  -webkit-appearance: none; appearance: none;
+}
+.search input:focus { border-color: var(--pink); }
+.tabs {
   height: var(--tabs-h);
   display: flex; gap: 8px; align-items: center;
   padding: 0 12px;
@@ -159,7 +173,7 @@ a { color: inherit; text-decoration: none; }
 }
 body.sheet-open { overflow: hidden; }
 body.sheet-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
-body.sheet-open .sheet { transform: translate(-50%, 0); }
+.sheet.is-open { transform: translate(-50%, 0); }
 .sheet-handle { width: 40px; height: 5px; margin: 8px auto; border-radius: 3px; background: #e5d5dc; }
 .sheet-img {
   width: 100%;
@@ -185,7 +199,7 @@ body.sheet-open .sheet { transform: translate(-50%, 0); }
    - 縦向き3列 / 横向き4列に固定
    ========================================================= */
 .is-tablet { --app-w: 1024px; }
-.is-tablet .tabs { padding: 0 20px; }
+.is-tablet .tabs, .is-tablet .search { padding: 0 20px; }
 .is-tablet .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding-left: 20px; padding-right: 20px; }
 @media (orientation: landscape) {
   .is-tablet .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -211,3 +225,80 @@ body.sheet-open .sheet { transform: translate(-50%, 0); }
 .install p { flex: 1; line-height: 1.4; }
 .install-btn { padding: 8px 14px; border-radius: 16px; background: var(--pink); color: #fff; font-weight: 700; font-size: 12px; white-space: nowrap; }
 .install-close { padding: 4px 6px; color: var(--sub); font-size: 18px; line-height: 1; }
+
+/* ---------- 画像の保存・長押しを防ぐ ---------- */
+.card-img, .sheet-img, .cart-item img {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none; user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* ---------- カートに入っている商品 ---------- */
+.card { position: relative; }
+.card.in-cart::after {
+  content: "カート済";
+  position: absolute; top: 8px; left: 8px;
+  padding: 2px 8px; border-radius: 10px;
+  background: var(--pink); color: #fff;
+  font-size: 10px; font-weight: 700;
+}
+.btn:disabled { background: #d9c7cf; }
+.btn-sub {
+  display: block; width: 100%; margin-top: 10px; padding: 8px 0;
+  color: var(--sub); font-size: 13px; text-align: center;
+}
+
+/* ---------- 下部ナビのバッジ ---------- */
+.nav a, .nav button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; color: var(--sub); }
+.badge {
+  position: absolute; top: 6px; left: calc(50% + 6px);
+  min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 9px; background: var(--pink); color: #fff;
+  font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+}
+.badge[hidden] { display: none; }
+
+/* ---------- カート ---------- */
+.cart-title { padding: 4px 16px 8px; font-size: 16px; font-weight: 700; }
+.cart-list { padding: 0 16px; }
+.cart-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--line);
+}
+.cart-item img { width: 52px; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 6px; background: var(--pink-soft); }
+.cart-item-name { flex: 1; font-size: 12px; line-height: 1.4; }
+.cart-item-price { font-weight: 700; color: var(--pink); white-space: nowrap; }
+.cart-item-del { padding: 6px; color: var(--sub); font-size: 18px; line-height: 1; }
+.cart-empty { padding: 32px 0; text-align: center; color: var(--sub); }
+.cart-total { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 16px 4px; font-weight: 700; }
+.cart-total strong { font-size: 22px; color: var(--pink); }
+.cart-form { padding: 8px 16px 0; }
+.cart-form label.field { display: block; margin-top: 10px; font-size: 12px; color: var(--sub); }
+.cart-form input[type="text"] {
+  width: 100%; height: 44px; margin-top: 4px; padding: 0 12px;
+  border: 1px solid #f0d3df; border-radius: 10px; background: #fff; color: var(--text);
+  -webkit-appearance: none; appearance: none; outline: none;
+}
+.cart-form input[type="text"]:focus { border-color: var(--pink); }
+.platforms { display: flex; gap: 8px; margin-top: 4px; }
+.platforms label {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  height: 40px; border: 1px solid #f0d3df; border-radius: 10px; background: #fff;
+  font-size: 14px; font-weight: 500; color: var(--sub);
+}
+.platforms input { position: absolute; opacity: 0; pointer-events: none; }
+.platforms input:checked + span { color: var(--pink); font-weight: 700; }
+.platforms label:has(input:checked) { border-color: var(--pink); background: var(--pink-soft); }
+
+/* ---------- お知らせ ---------- */
+.toast {
+  position: fixed; left: 50%; z-index: 50;
+  bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px);
+  transform: translate(-50%, 20px);
+  padding: 10px 18px; border-radius: 20px;
+  background: rgba(43, 34, 48, .9); color: #fff; font-size: 13px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }

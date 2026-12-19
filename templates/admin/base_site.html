@@ -129,3 +129,8 @@
 
 <h1 id="site-name"><a href="{% url 'admin:index' %}">kawaii女の子図鑑</a></h1>
 {% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+{% include "app/_mobile_redirect.html" %}
+{% endblock %}

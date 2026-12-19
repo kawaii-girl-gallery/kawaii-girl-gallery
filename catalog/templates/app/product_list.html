@@ -1,45 +1,71 @@
 {% extends "app/base.html" %}
 
 {% block content %}
-<div class="tabs">
-  <button class="tab is-active" data-cat="all">すべて</button>
-  {% for c in categories %}
-    <button class="tab" data-cat="{{ c.id }}">{{ c.name }}</button>
-  {% endfor %}
+{% csrf_token %}
+<div class="toolbar">
+  <div class="search">
+    <input type="search" id="search" placeholder="キャラ名・作品名・管理番号で検索" autocomplete="off">
+  </div>
+  <div class="tabs">
+    {% if tabs|length > 1 %}<button class="tab is-active" data-cat="all">すべて</button>{% endif %}
+    {% for code, label in tabs %}
+      <button class="tab{% if tabs|length == 1 %} is-active{% endif %}" data-cat="{{ code }}">{{ label }}</button>
+    {% endfor %}
+  </div>
 </div>
 
-<main class="grid">
+<main class="grid" id="grid">
   {% for p in products %}
-    {# 一覧は ImageKit の ?tr=w-400 で軽い画像、詳細は元画像 #}
     <button class="card"
-            data-cat="{{ p.category_id }}"
+            data-id="{{ p.id }}"
+            data-cat="{{ p.category }}"
             data-name="{{ p.name }}"
-            data-price="¥{{ p.price }}"
-            data-img="{{ p.image.url }}?tr=w-400"
-            data-full="{{ p.image.url }}"
-            data-cart-url="{% url 'cart_add' p.id %}">
-      <img class="card-img" src="{{ p.image.url }}?tr=w-400" alt="{{ p.name }}" loading="lazy" decoding="async">
+            data-price="{{ p.price }}"
+            data-img="{{ p.thumb }}"
+            data-full="{{ p.full }}">
+      <img class="card-img" src="{{ p.thumb }}" alt="" loading="lazy" decoding="async" draggable="false">
       <span class="card-body">
         <span class="card-name">{{ p.name }}</span>
         <span class="card-price">¥{{ p.price }}</span>
       </span>
     </button>
   {% empty %}
-    <p class="empty">商品はまだありません</p>
+    <p class="empty">いま掲載中の商品はありません</p>
   {% endfor %}
+  <p class="empty" id="no-hit" hidden>見つかりませんでした</p>
 </main>
 
+{# 商品詳細 #}
 <div class="sheet-backdrop" data-close></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true">
   <div class="sheet-handle" data-close></div>
-  <img class="sheet-img" alt="">
+  <img class="sheet-img" alt="" draggable="false">
   <div class="sheet-body">
     <p class="sheet-name"></p>
     <p class="sheet-price"></p>
-    <form method="post">
-      {% csrf_token %}
-      <button class="btn" type="submit">カートに入れる</button>
-    </form>
+    <button class="btn" type="button" id="add-btn">カートに入れる</button>
+  </div>
+</div>
+
+{# カート #}
+<div class="sheet" id="cart" role="dialog" aria-modal="true">
+  <div class="sheet-handle" data-close></div>
+  <p class="cart-title">カート</p>
+  <div class="cart-list" id="cart-list"></div>
+  <div id="cart-checkout">
+    <div class="cart-total"><span>合計</span><strong id="cart-total">¥0</strong></div>
+    <div class="cart-form">
+      <label class="field">お名前
+        <input type="text" id="buyer-name" placeholder="お名前" autocomplete="name">
+      </label>
+      <span class="field" style="display:block;margin-top:10px;font-size:12px;color:var(--sub);">購入するサイト</span>
+      <div class="platforms">
+        <label><input type="radio" name="platform" value="メルカリ" checked><span>メルカリ</span></label>
+        <label><input type="radio" name="platform" value="ラクマ"><span>ラクマ</span></label>
+      </div>
+      <button class="btn" type="button" id="checkout-btn" disabled>お迎えする</button>
+      <button class="btn-sub" type="button" id="clear-btn">カートを空にする</button>
+    </div>
   </div>
 </div>
 {% endblock %}

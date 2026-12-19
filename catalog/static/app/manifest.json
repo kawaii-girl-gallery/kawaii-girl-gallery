@@ -1,6 +1,6 @@
 {
-  "name": "KOREKAWAII",
-  "short_name": "KOREKAWAII",
+  "name": "kawaii女の子図鑑",
+  "short_name": "kawaii図鑑",
   "start_url": "/app/",
   "scope": "/",
   "display": "standalone",
