@@ -34,6 +34,7 @@
     <button class="card"
             data-id="{{ p.id }}"
             data-cat="{{ p.category }}"
+            data-new="{% if p.is_new %}1{% endif %}"
             data-char="{{ p.char }}"
             data-work="{{ p.work }}"
             data-char-kana="{{ p.char_kana }}"
@@ -42,6 +43,7 @@
             data-price="{{ p.price }}"
             data-img="{{ p.thumb }}"
             data-full="{{ p.full }}">
+      {% if p.is_new %}<span class="new-stamp">NEW</span>{% endif %}
       <img class="card-img" src="{{ p.thumb }}" alt="" loading="lazy" decoding="async" draggable="false">
       <span class="card-body">
         <span class="card-name">{{ p.name }}</span>

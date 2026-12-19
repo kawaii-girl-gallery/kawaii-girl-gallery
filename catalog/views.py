@@ -9,6 +9,10 @@ from .models import Product
 from .readings import load_dictionary, resolve, split_name, sync_new_names
 
 
+# 登録から何日以内の商品に「NEW」を付けるか
+NEW_DAYS = 7
+
+
 def _is_full_admin(user):
     return user.is_superuser or user.username == 'kawaii-girlgallery'
 
@@ -47,6 +51,7 @@ def app_home(request):
     except Exception:
         dictionary = {}
 
+    new_since = timezone.now() - timedelta(days=NEW_DAYS)
     products = []
     for p in Product.objects.filter(category__in=allowed, is_archived=False).order_by('-created_at'):
         if not p.image_url:
@@ -64,6 +69,7 @@ def app_home(request):
             'price': p.price,
             'price_label': f'¥{p.price:,}',
             'category': p.category,
+            'is_new': p.created_at >= new_since,
             'thumb': get_optimized_url(p.image_url, 'w-400,f-auto,q-auto'),
             'full': p.optimized_image_url,
         })

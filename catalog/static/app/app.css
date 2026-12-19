@@ -486,3 +486,18 @@ body.sheet-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
 .faq dd::before { content: "A"; position: absolute; left: 0; color: var(--tcg, #2684ff); font-weight: 800; }
 .faq dd:last-child { border-bottom: 0; }
 .theme-dark .guide-btn { border-color: var(--pink); color: var(--pink); }
+
+/* ---------- NEW スタンプ（登録から数日以内の商品） ---------- */
+.new-stamp {
+  position: absolute; top: 6px; left: 6px; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: #ff4d94; color: #fff;
+  border: 2px solid #fff;
+  font-size: 9px; font-weight: 900; letter-spacing: .04em;
+  transform: rotate(-12deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+  pointer-events: none;
+}
+.card .new-stamp { top: 8px; left: auto; right: 8px; }
+.theme-dark .new-stamp { border-color: #15161b; background: linear-gradient(135deg, #ff4d94, #f0ad4e); }

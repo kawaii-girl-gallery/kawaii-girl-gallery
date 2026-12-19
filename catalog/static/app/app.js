@@ -224,8 +224,10 @@
       const groups = new Map();
       inCat.forEach((c) => {
         const k = c.dataset[mode];
-        if (!groups.has(k)) groups.set(k, { name: k, kana: c.dataset[mode + 'Kana'] || k, count: 0, img: c.dataset.img });
-        groups.get(k).count++;
+        if (!groups.has(k)) groups.set(k, { name: k, kana: c.dataset[mode + 'Kana'] || k, count: 0, img: c.dataset.img, hasNew: false });
+        const g = groups.get(k);
+        g.count++;
+        if (c.dataset.new === '1') g.hasNew = true;
       });
       const list = Array.from(groups.values());
       const byKana = (a, b) => {
@@ -263,6 +265,12 @@
         const count = document.createElement('span');
         count.className = 'tile-count'; count.textContent = g.count;
         t.append(img, name, count);
+        if (g.hasNew) {
+          // 新しく登録された商品があるキャラ・作品に「NEW」のスタンプ
+          const stamp = document.createElement('span');
+          stamp.className = 'new-stamp'; stamp.textContent = 'NEW';
+          t.appendChild(stamp);
+        }
         tileGrid.appendChild(t);
       });
 
