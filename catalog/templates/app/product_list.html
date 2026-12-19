@@ -3,22 +3,39 @@
 {% block content %}
 {% csrf_token %}
 <div class="toolbar">
-  <div class="search">
-    <input type="search" id="search" placeholder="キャラ名・作品名・管理番号で検索" autocomplete="off">
-  </div>
   <div class="tabs">
     {% if tabs|length > 1 %}<button class="tab is-active" data-cat="all">すべて</button>{% endif %}
     {% for code, label in tabs %}
       <button class="tab{% if tabs|length == 1 %} is-active{% endif %}" data-cat="{{ code }}">{{ label }}</button>
     {% endfor %}
   </div>
+  {# キャラ一覧・作品一覧の見出し #}
+  <div class="list-head" id="list-head" hidden>
+    <span id="list-title"></span>
+    <span class="sort">
+      <button type="button" class="sort-btn is-active" data-sort="count">多い順</button>
+      <button type="button" class="sort-btn" data-sort="name">名前順</button>
+    </span>
+  </div>
+  {# キャラ・作品を選んだあとの見出し #}
+  <div class="subhead" id="subhead" hidden>
+    <button type="button" class="back" id="back-btn" aria-label="戻る">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <span class="subhead-title" id="subhead-title"></span>
+    <span class="subhead-count" id="subhead-count"></span>
+  </div>
 </div>
+
+<div class="tile-grid" id="tile-grid" hidden></div>
 
 <main class="grid" id="grid">
   {% for p in products %}
     <button class="card"
             data-id="{{ p.id }}"
             data-cat="{{ p.category }}"
+            data-char="{{ p.char }}"
+            data-work="{{ p.work }}"
             data-name="{{ p.name }}"
             data-price="{{ p.price }}"
             data-img="{{ p.thumb }}"
@@ -26,14 +43,12 @@
       <img class="card-img" src="{{ p.thumb }}" alt="" loading="lazy" decoding="async" draggable="false">
       <span class="card-body">
         <span class="card-name">{{ p.name }}</span>
-        <span class="card-price">¥{{ p.price }}</span>
+        <span class="card-price">{{ p.price_label }}</span>
       </span>
     </button>
-  {% empty %}
-    <p class="empty">いま掲載中の商品はありません</p>
   {% endfor %}
-  <p class="empty" id="no-hit" hidden>見つかりませんでした</p>
 </main>
+<p class="empty" id="no-hit" hidden>いま掲載中の商品はありません</p>
 
 {# 商品詳細 #}
 <div class="sheet-backdrop" data-close></div>

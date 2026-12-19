@@ -1,3 +1,4 @@
+import re
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
@@ -6,6 +7,17 @@ from django.utils import timezone
 
 from config.storage import get_optimized_url
 from .models import Product
+
+
+def _split_name(name):
+    """商品名からキャラ名・作品名を取り出す（管理画面のキャラ・作品ボタンと同じルール）"""
+    from .admin import name_parts_until_stop
+    parts = re.split(r'[ _　]', name)
+    char = re.sub(r'【.*?】', '', parts[0]).strip() if parts else ''
+    if not char and len(parts) > 1:
+        char = re.sub(r'【.*?】', '', parts[1]).strip()
+    work = ' '.join(name_parts_until_stop(parts[1:])).strip() if len(parts) > 1 else ''
+    return char or '不明', work or '単体作品'
 
 
 def _is_full_admin(user):
@@ -43,10 +55,14 @@ def app_home(request):
     for p in Product.objects.filter(category__in=allowed, is_archived=False).order_by('-created_at'):
         if not p.image_url:
             continue
+        char, work = _split_name(p.name)
         products.append({
             'id': p.id,
+            'char': char,
+            'work': work,
             'name': p.name,
             'price': p.price,
+            'price_label': f'¥{p.price:,}',
             'category': p.category,
             'thumb': get_optimized_url(p.image_url, 'w-400,f-auto,q-auto'),
             'full': p.optimized_image_url,

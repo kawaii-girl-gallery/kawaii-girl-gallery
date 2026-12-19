@@ -169,33 +169,135 @@
   document.addEventListener('click', (e) => {
     const card = e.target.closest('.card');
     if (card && sheet) { openDetail(card); return; }
+    const tile = e.target.closest('.tile');
+    if (tile) { location.hash = tile.dataset.mode + '/' + encodeURIComponent(tile.dataset.key); return; }
     if (e.target.closest('[data-open-cart]') && cartSheet) { renderCart(); openSheet(cartSheet); return; }
     if (e.target.closest('[data-close]')) closeSheet();
   });
 
-  // ---------- 絞り込み（カテゴリ＋検索） ----------
-  let cat = (document.querySelector('.tab.is-active') || {}).dataset?.cat || 'all';
-  const searchEl = $('#search');
+  // ---------- 画面の切り替え（ホーム／キャラ別／作品別） ----------
+  // URLの # で切り替えるので、スマホの「戻る」でひとつ前の画面に戻れる
+  //   #home … 全商品   #char … キャラ一覧   #char/名前 … そのキャラの商品
+  //   #work … 作品一覧 #work/名前 … その作品の商品
+  const grid = $('#grid');
+  const tileGrid = $('#tile-grid');
+  const listHead = $('#list-head');
+  const subhead = $('#subhead');
   const noHit = $('#no-hit');
-  const applyFilter = () => {
-    const q = (searchEl ? searchEl.value : '').trim().toLowerCase().split(/\s+/).filter(Boolean);
-    let shown = 0;
-    $$('.card').forEach((c) => {
-      const okCat = cat === 'all' || c.dataset.cat === cat;
-      const name = c.dataset.name.toLowerCase();
-      const okQ = q.every((w) => name.includes(w));
-      c.hidden = !(okCat && okQ);
-      if (!c.hidden) shown++;
-    });
-    if (noHit) noHit.hidden = shown > 0 || !$$('.card').length;
+  const cards = Array.from($$('.card'));
+  let cat = (document.querySelector('.tab.is-active') || { dataset: {} }).dataset.cat || 'all';
+  let sortMode = 'count';
+  const scrollMemo = {};
+  let lastHash = null;
+
+  const parseHash = () => {
+    const h = decodeURIComponent(location.hash.slice(1));
+    const i = h.indexOf('/');
+    const mode = i < 0 ? h : h.slice(0, i);
+    return {
+      mode: ['char', 'work'].includes(mode) ? mode : 'home',
+      key: i < 0 ? '' : h.slice(i + 1),
+    };
   };
+
+  const render = () => {
+    const { mode, key } = parseHash();
+    const inCat = cards.filter((c) => cat === 'all' || c.dataset.cat === cat);
+
+    // 下のナビの選択状態
+    $$('[data-nav]').forEach((a) => a.classList.toggle('is-active', a.dataset.nav === mode));
+
+    if (mode !== 'home' && !key) {
+      // ---- キャラ一覧・作品一覧（タイル）----
+      const groups = new Map();
+      inCat.forEach((c) => {
+        const k = c.dataset[mode];
+        if (!groups.has(k)) groups.set(k, { name: k, count: 0, img: c.dataset.img });
+        groups.get(k).count++;
+      });
+      const list = Array.from(groups.values());
+      if (sortMode === 'count') list.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ja'));
+      else list.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+
+      tileGrid.innerHTML = '';
+      list.forEach((g) => {
+        const t = document.createElement('button');
+        t.type = 'button';
+        t.className = 'tile';
+        t.dataset.mode = mode;
+        t.dataset.key = g.name;
+        const img = document.createElement('img');
+        img.src = g.img; img.alt = ''; img.loading = 'lazy'; img.draggable = false;
+        const name = document.createElement('span');
+        name.className = 'tile-name'; name.textContent = g.name;
+        const count = document.createElement('span');
+        count.className = 'tile-count'; count.textContent = g.count;
+        t.append(img, name, count);
+        tileGrid.appendChild(t);
+      });
+
+      $('#list-title').textContent = (mode === 'char' ? 'キャラ一覧 ' : '作品一覧 ') + list.length + (mode === 'char' ? '人' : '作品');
+      listHead.hidden = false;
+      subhead.hidden = true;
+      tileGrid.hidden = false;
+      grid.hidden = true;
+      noHit.hidden = list.length > 0;
+      return;
+    }
+
+    // ---- 商品の一覧（全商品／選んだキャラ・作品）----
+    let shown = 0;
+    cards.forEach((c) => {
+      const ok = (cat === 'all' || c.dataset.cat === cat) && (mode === 'home' || c.dataset[mode] === key);
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (mode === 'home') {
+      subhead.hidden = true;
+    } else {
+      $('#subhead-title').textContent = key;
+      $('#subhead-count').textContent = shown + '点';
+      subhead.hidden = false;
+    }
+    listHead.hidden = true;
+    tileGrid.hidden = true;
+    grid.hidden = false;
+    noHit.hidden = shown > 0;
+  };
+
+  // 画面が変わるとき：今のスクロール位置を覚えておき、戻ってきたら元の位置に
+  const route = () => {
+    if (lastHash !== null) scrollMemo[lastHash] = window.scrollY;
+    lastHash = location.hash || '#home';
+    render();
+    window.scrollTo(0, scrollMemo[lastHash] || 0);
+  };
+  window.addEventListener('hashchange', route);
+
   $$('.tab').forEach((t) => t.addEventListener('click', () => {
     $$('.tab').forEach((x) => x.classList.toggle('is-active', x === t));
     cat = t.dataset.cat;
-    applyFilter();
-    window.scrollTo({ top: 0 });
+    render();
+    window.scrollTo(0, 0);
   }));
-  if (searchEl) searchEl.addEventListener('input', applyFilter);
+  $$('.sort-btn').forEach((b) => b.addEventListener('click', () => {
+    $$('.sort-btn').forEach((x) => x.classList.toggle('is-active', x === b));
+    sortMode = b.dataset.sort;
+    render();
+    window.scrollTo(0, 0);
+  }));
+  const backBtn = $('#back-btn');
+  if (backBtn) backBtn.addEventListener('click', () => {
+    const { mode } = parseHash();
+    if (history.length > 1 && lastHashFromList) history.back();
+    else location.hash = mode;
+  });
+  // キャラ一覧→キャラを選んだときは「戻る」で履歴を戻る（スクロール位置も戻る）
+  let lastHashFromList = false;
+  window.addEventListener('hashchange', (e) => {
+    const prev = new URL(e.oldURL).hash;
+    lastHashFromList = /^#(char|work)$/.test(prev);
+  });
 
   // 他のタブ（PC版など）でカートが変わったら反映
   window.addEventListener('storage', (e) => { if (e.key === CART_KEY) { cart = loadCart(); renderCart(); } });
@@ -203,7 +305,7 @@
   window.addEventListener('pageshow', () => { cart = loadCart(); renderCart(); });
 
   renderCart();
-  applyFilter();
+  route();
 
   // ---------- 「ホーム画面に追加」案内 ----------
   const banner = $('#install');

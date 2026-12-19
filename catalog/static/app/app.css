@@ -152,7 +152,7 @@ a { color: inherit; text-decoration: none; }
   width: 100%; max-width: var(--app-w);
   height: calc(var(--nav-h) + var(--safe-bottom));
   padding-bottom: var(--safe-bottom);
-  display: grid; grid-template-columns: repeat(3, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   background: #fff;
   border-top: 1px solid var(--line);
 }
@@ -312,3 +312,73 @@ body.sheet-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
   transition: opacity .2s, transform .2s;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* =========================================================
+   キャラ別・作品別のタイル
+   ========================================================= */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px 12px calc(var(--nav-h) + var(--safe-bottom) + 16px);
+}
+.tile-grid[hidden], .grid[hidden] { display: none; }
+.is-tablet .tile-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding-left: 20px; padding-right: 20px; }
+@media (orientation: landscape) {
+  .is-tablet .tile-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+.tile {
+  position: relative; display: block; width: 100%;
+  text-align: left;
+  background: #fff;
+  border-radius: 12px; overflow: hidden;
+  box-shadow: 0 1px 4px rgba(120, 60, 90, .08);
+  transition: transform .1s;
+}
+.tile:active { transform: scale(.96); }
+.tile img {
+  width: 100%; aspect-ratio: 1 / 1;
+  object-fit: cover; object-position: center 15%;   /* 顔のあたりを見せる */
+  background: var(--pink-soft);
+  -webkit-touch-callout: none; user-select: none; pointer-events: none;
+}
+.tile-name {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 6px 8px 8px;
+  font-size: 11px; font-weight: 700; line-height: 1.35;
+  height: calc(11px * 1.35 * 2);
+}
+.is-tablet .tile-name { font-size: 12px; height: calc(12px * 1.35 * 2); }
+.tile-count {
+  position: absolute; top: 6px; right: 6px;
+  padding: 1px 7px; border-radius: 9px;
+  background: rgba(255, 92, 154, .92); color: #fff;
+  font-size: 10px; font-weight: 700;
+}
+
+/* 一覧の見出し（キャラ一覧 ○人 ／ 多い順・名前順） */
+.list-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 12px 8px;
+  font-size: 13px; font-weight: 700; color: var(--sub);
+}
+.list-head[hidden], .subhead[hidden] { display: none; }
+.is-tablet .list-head, .is-tablet .subhead { padding-left: 20px; padding-right: 20px; }
+.sort { display: flex; background: #fff; border: 1px solid #f0d3df; border-radius: 14px; padding: 2px; }
+.sort-btn { padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; color: var(--sub); }
+.sort-btn.is-active { background: var(--pink); color: #fff; }
+
+/* キャラ・作品を選んだあとの見出し */
+.subhead {
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 12px 8px;
+}
+.back {
+  display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 16px;
+  background: #fff; border: 1px solid #f0d3df; color: var(--pink);
+}
+.back svg { width: 18px; height: 18px; }
+.subhead-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.subhead-count { font-size: 12px; color: var(--sub); white-space: nowrap; }
