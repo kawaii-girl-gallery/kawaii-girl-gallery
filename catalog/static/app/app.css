@@ -523,3 +523,16 @@ body.sheet-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
   background: rgba(0, 0, 0, .55); color: #fff;
   font-size: 12px; font-weight: 700;
 }
+
+/* ---------- シートの閉じるボタン ---------- */
+.sheet-close {
+  position: absolute; top: 8px; right: 10px; z-index: 3;
+  width: 36px; height: 36px; border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, .55); color: #fff;
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.sheet-close svg { width: 18px; height: 18px; pointer-events: none; }
+.sheet-close:active { background: rgba(255, 77, 148, .85); }
+.sheet { position: fixed; }
+#sheet .sheet-handle { margin-bottom: 14px; }

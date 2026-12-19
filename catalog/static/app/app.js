@@ -129,7 +129,6 @@
     renderCart();
     refreshAddBtn();
     toast('カートに入れました');
-    setTimeout(closeSheet, 350);
   });
 
   // ---------- カート画面 ----------
