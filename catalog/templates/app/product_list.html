@@ -58,7 +58,16 @@
 <div class="sheet-backdrop" data-close></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true">
   <div class="sheet-handle" data-close></div>
-  <img class="sheet-img" alt="" draggable="false">
+  <div class="sheet-media" id="sheet-media">
+    <img class="sheet-img" alt="" draggable="false">
+    <button type="button" class="nav-arrow prev" id="prev-btn" aria-label="前の商品">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button type="button" class="nav-arrow next" id="next-btn" aria-label="次の商品">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <span class="sheet-counter" id="sheet-counter"></span>
+  </div>
   <div class="sheet-body">
     <p class="sheet-name"></p>
     <p class="sheet-price"></p>

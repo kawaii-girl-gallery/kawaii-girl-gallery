@@ -57,15 +57,64 @@
     addBtn.textContent = added ? 'カートに入っています' : 'カートに入れる';
   };
 
-  const openDetail = (card) => {
+  // 詳細を開いたときに一覧に並んでいる商品（カテゴリ・キャラ・作品で絞った後）を左右で送れる
+  let detailList = [];
+  let detailIdx = 0;
+  const prevBtn = $('#prev-btn');
+  const nextBtn = $('#next-btn');
+  const counter = $('#sheet-counter');
+
+  const preload = (card) => { if (card) { const i = new Image(); i.src = card.dataset.full || card.dataset.img; } };
+
+  const showDetail = (idx) => {
+    const card = detailList[idx];
+    if (!card) return;
+    detailIdx = idx;
     const d = card.dataset;
     current = d;
     sheet.querySelector('.sheet-img').src = d.full || d.img;
     sheet.querySelector('.sheet-name').textContent = d.name;
     sheet.querySelector('.sheet-price').textContent = yen(d.price);
+    const many = detailList.length > 1;
+    if (prevBtn) prevBtn.hidden = !many || idx === 0;
+    if (nextBtn) nextBtn.hidden = !many || idx === detailList.length - 1;
+    if (counter) { counter.hidden = !many; counter.textContent = (idx + 1) + ' / ' + detailList.length; }
     refreshAddBtn();
+    preload(detailList[idx + 1]);
+    preload(detailList[idx - 1]);
+  };
+
+  const openDetail = (card) => {
+    detailList = Array.from($$('#grid .card')).filter((c) => !c.hidden);
+    const idx = detailList.indexOf(card);
+    showDetail(idx < 0 ? 0 : idx);
     openSheet(sheet);
   };
+
+  const step = (dir) => {
+    const idx = detailIdx + dir;
+    if (idx < 0 || idx >= detailList.length) return;
+    showDetail(idx);
+    sheet.scrollTop = 0;
+  };
+  if (prevBtn) prevBtn.addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
+  if (nextBtn) nextBtn.addEventListener('click', (e) => { e.stopPropagation(); step(1); });
+
+  // 画像を左右にスワイプしても送れる
+  const media = $('#sheet-media');
+  if (media) {
+    let sx = 0, sy = 0, tracking = false;
+    media.addEventListener('touchstart', (e) => {
+      const t = e.touches[0]; sx = t.clientX; sy = t.clientY; tracking = true;
+    }, { passive: true });
+    media.addEventListener('touchend', (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
 
   if (addBtn) addBtn.addEventListener('click', () => {
     if (!current || inCart(current.id)) return;
