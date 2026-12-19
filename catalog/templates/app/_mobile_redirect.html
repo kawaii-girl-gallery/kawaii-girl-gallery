@@ -1,0 +1,16 @@
+{# =========================================================
+   今のPC用の商品一覧テンプレートの <head> の一番上に
+     {% include "app/_mobile_redirect.html" %}
+   を1行入れてください。
+   スマホ・タブレットだけ /app/ に移動し、PCは今まで通り表示されます。
+   ※ 管理画面やPOSなど、他のページには入れないでください。
+   ========================================================= #}
+<script>
+  (function () {
+    var ua = navigator.userAgent;
+    // iPadは「Mac」のふりをするので、タッチ対応かどうかで見分ける
+    var iPadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    var mobile = /iPhone|iPod|iPad|Android|Mobile/.test(ua) || iPadOS;
+    if (mobile) location.replace('/app/' + location.search);
+  })();
+</script>

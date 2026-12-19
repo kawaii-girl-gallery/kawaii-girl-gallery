@@ -1,0 +1,45 @@
+{% extends "app/base.html" %}
+
+{% block content %}
+<div class="tabs">
+  <button class="tab is-active" data-cat="all">すべて</button>
+  {% for c in categories %}
+    <button class="tab" data-cat="{{ c.id }}">{{ c.name }}</button>
+  {% endfor %}
+</div>
+
+<main class="grid">
+  {% for p in products %}
+    {# 一覧は ImageKit の ?tr=w-400 で軽い画像、詳細は元画像 #}
+    <button class="card"
+            data-cat="{{ p.category_id }}"
+            data-name="{{ p.name }}"
+            data-price="¥{{ p.price }}"
+            data-img="{{ p.image.url }}?tr=w-400"
+            data-full="{{ p.image.url }}"
+            data-cart-url="{% url 'cart_add' p.id %}">
+      <img class="card-img" src="{{ p.image.url }}?tr=w-400" alt="{{ p.name }}" loading="lazy" decoding="async">
+      <span class="card-body">
+        <span class="card-name">{{ p.name }}</span>
+        <span class="card-price">¥{{ p.price }}</span>
+      </span>
+    </button>
+  {% empty %}
+    <p class="empty">商品はまだありません</p>
+  {% endfor %}
+</main>
+
+<div class="sheet-backdrop" data-close></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="sheet-handle" data-close></div>
+  <img class="sheet-img" alt="">
+  <div class="sheet-body">
+    <p class="sheet-name"></p>
+    <p class="sheet-price"></p>
+    <form method="post">
+      {% csrf_token %}
+      <button class="btn" type="submit">カートに入れる</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

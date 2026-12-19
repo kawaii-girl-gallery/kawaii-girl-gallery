@@ -1,0 +1,213 @@
+/* =========================================================
+   KOREKAWAII アプリ風UI
+   方針：どの機種でも同じ見え方にする
+   - 画面幅は最大480pxに固定（タブレット・PCでも“スマホ画面”で表示）
+   - 列数は常に2列固定（auto-fillを使わない）
+   - 画像は縦横比を固定（5:7 ≒ A4・トレカ比率）
+   - フォントを指定して端末ごとの差をなくす
+   ========================================================= */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+:root {
+  --pink: #ff5c9a;
+  --pink-soft: #ffe3ee;
+  --bg: #fff7fa;
+  --line: #f3dbe5;
+  --text: #2b2230;
+  --sub: #8a7f8f;
+  --card-radius: 14px;
+  --header-h: 52px;
+  --tabs-h: 48px;
+  --nav-h: 60px;
+  --app-w: 480px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+body {
+  font-family: "Noto Sans JP", "Hiragino Sans", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: #f1e9ee;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;          /* ダブルタップ拡大を防ぐ */
+  overscroll-behavior-y: none;         /* 引っ張り時のバウンドを抑える */
+}
+img { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+input, select, textarea { font-size: 16px; } /* iPhoneの入力時自動ズーム防止 */
+a { color: inherit; text-decoration: none; }
+
+/* ---------- アプリ枠 ---------- */
+.app {
+  position: relative;
+  max-width: var(--app-w);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg);
+  box-shadow: 0 0 24px rgba(0, 0, 0, .06);
+}
+
+/* ---------- ヘッダー ---------- */
+.app-header {
+  position: sticky; top: 0; z-index: 20;
+  height: calc(var(--header-h) + var(--safe-top));
+  padding-top: var(--safe-top);
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, .92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.logo { font-weight: 800; font-size: 18px; letter-spacing: .08em; color: var(--pink); }
+
+/* ---------- カテゴリタブ ---------- */
+.tabs {
+  position: sticky; top: calc(var(--header-h) + var(--safe-top)); z-index: 19;
+  height: var(--tabs-h);
+  display: flex; gap: 8px; align-items: center;
+  padding: 0 12px;
+  overflow-x: auto;
+  background: var(--bg);
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: 0 0 auto;
+  height: 32px; padding: 0 16px;
+  border-radius: 16px;
+  background: #fff; border: 1px solid #f0d3df;
+  font-size: 13px; font-weight: 500; color: var(--sub);
+  white-space: nowrap;
+}
+.tab.is-active { background: var(--pink); border-color: var(--pink); color: #fff; }
+
+/* ---------- 商品グリッド（常に2列） ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 6px 12px calc(var(--nav-h) + var(--safe-bottom) + 16px);
+}
+.card {
+  display: block; width: 100%;
+  text-align: left;
+  background: #fff;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(120, 60, 90, .08);
+  transition: transform .1s;
+}
+.card[hidden] { display: none; }
+.card:active { transform: scale(.97); }
+.card-img {
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  object-fit: cover;
+  background: var(--pink-soft);
+}
+.card-body { display: block; padding: 8px 10px 10px; }
+.card-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px; line-height: 1.4;
+  height: calc(12px * 1.4 * 2);        /* 名前が1行でも2行分の高さで揃える */
+}
+.card-price { display: block; margin-top: 4px; font-size: 15px; font-weight: 700; color: var(--pink); }
+.empty { grid-column: 1 / -1; padding: 48px 0; text-align: center; color: var(--sub); }
+
+/* ---------- 下部ナビ ---------- */
+.nav {
+  position: fixed; bottom: 0; left: 50%; z-index: 30;
+  transform: translateX(-50%);
+  width: 100%; max-width: var(--app-w);
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  background: #fff;
+  border-top: 1px solid var(--line);
+}
+.nav a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; font-size: 10px; color: var(--sub);
+}
+.nav a.is-active { color: var(--pink); }
+.nav svg { width: 24px; height: 24px; }
+
+/* ---------- 商品詳細（下から出るシート） ---------- */
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 40;
+  background: rgba(30, 10, 20, .45);
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s;
+}
+.sheet {
+  position: fixed; left: 50%; bottom: 0; z-index: 41;
+  width: 100%; max-width: var(--app-w);
+  max-height: 92vh; max-height: 92dvh;
+  overflow-y: auto;
+  transform: translate(-50%, 100%);
+  transition: transform .28s cubic-bezier(.2, .8, .2, 1);
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  padding-bottom: calc(16px + var(--safe-bottom));
+}
+body.sheet-open { overflow: hidden; }
+body.sheet-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
+body.sheet-open .sheet { transform: translate(-50%, 0); }
+.sheet-handle { width: 40px; height: 5px; margin: 8px auto; border-radius: 3px; background: #e5d5dc; }
+.sheet-img {
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  max-height: 62vh; max-height: 62dvh;
+  object-fit: contain;
+  background: var(--pink-soft);
+}
+.sheet-body { padding: 14px 16px 0; }
+.sheet-name { font-size: 16px; font-weight: 700; }
+.sheet-price { margin-top: 6px; font-size: 22px; font-weight: 800; color: var(--pink); }
+.btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 50px; margin-top: 16px;
+  border-radius: 25px;
+  background: var(--pink); color: #fff;
+  font-size: 16px; font-weight: 700;
+}
+.btn:active { opacity: .85; }
+
+/* =========================================================
+   タブレット（画面の短い辺が600px以上の端末）
+   - 縦向き3列 / 横向き4列に固定
+   ========================================================= */
+.is-tablet { --app-w: 1024px; }
+.is-tablet .tabs { padding: 0 20px; }
+.is-tablet .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding-left: 20px; padding-right: 20px; }
+@media (orientation: landscape) {
+  .is-tablet .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.is-tablet .card-name { font-size: 13px; height: calc(13px * 1.4 * 2); }
+.is-tablet .card-price { font-size: 16px; }
+.is-tablet .sheet { max-width: 600px; }
+
+/* ---------- 「ホーム画面に追加」案内 ---------- */
+.install {
+  position: fixed; left: 50%; z-index: 35;
+  bottom: calc(var(--nav-h) + var(--safe-bottom) + 10px);
+  transform: translateX(-50%);
+  width: calc(100% - 24px); max-width: 456px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  background: #fff; border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(120, 60, 90, .18);
+  font-size: 12px;
+}
+.install[hidden], .install-btn[hidden] { display: none; }
+.install img { width: 40px; height: 40px; border-radius: 10px; }
+.install p { flex: 1; line-height: 1.4; }
+.install-btn { padding: 8px 14px; border-radius: 16px; background: var(--pink); color: #fff; font-weight: 700; font-size: 12px; white-space: nowrap; }
+.install-close { padding: 4px 6px; color: var(--sub); font-size: 18px; line-height: 1; }
