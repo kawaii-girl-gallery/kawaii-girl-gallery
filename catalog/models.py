@@ -237,3 +237,41 @@ class Z_Archive_TCG(Product):
         proxy = True
         verbose_name = '保管庫'
         verbose_name_plural = '保管庫'
+
+
+# --- 読みがな辞書（アプリのキャラ別・作品別で使う） ---
+class NameReading(models.Model):
+    KIND_CHOICES = [('char', 'キャラ'), ('work', '作品')]
+    kind = models.CharField('種類', max_length=10, choices=KIND_CHOICES)
+    name = models.CharField('商品名での表記', max_length=255)
+    official_name = models.CharField('正式名', max_length=255, blank=True, default='',
+                                     help_text='空欄なら「商品名での表記」をそのまま使います')
+    reading = models.CharField('読み（ひらがな）', max_length=255, blank=True, default='')
+    checked = models.BooleanField('確認済み', default=False)
+    updated_at = models.DateTimeField('更新日時', auto_now=True)
+
+    class Meta:
+        # テーブルは初回アクセス時に自動で作る（マイグレーション不要にするため managed=False）
+        managed = False
+        db_table = 'catalog_namereading'
+        verbose_name = '読みがな辞書'
+        verbose_name_plural = '読みがな辞書'
+        ordering = ['checked', 'kind', 'reading']
+
+    def __str__(self):
+        return f'{self.get_kind_display()}：{self.name}'
+
+
+_namereading_ready = False
+
+
+def ensure_namereading_table():
+    """読みがな辞書のテーブルがなければ作る（Render上でも自動で作られる）"""
+    global _namereading_ready
+    if _namereading_ready:
+        return
+    from django.db import connection
+    if NameReading._meta.db_table not in connection.introspection.table_names():
+        with connection.schema_editor() as editor:
+            editor.create_model(NameReading)
+    _namereading_ready = True

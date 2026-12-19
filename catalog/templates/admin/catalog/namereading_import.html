@@ -1,0 +1,13 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div style="padding:20px; color:#ddd; line-height:1.8;">
+  <p>CSVの列は「種類, 商品名での表記, 正式名, 読み」の順です。種類は「キャラ」か「作品」。<br>
+  同じ名前がすでにあれば上書きされ、取り込んだものは「確認済み」になります。</p>
+  <form method="post" enctype="multipart/form-data" style="margin-top:16px;">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="submit" value="登録する" class="default" style="margin-top:10px;">
+    <a href=".." style="margin-left:16px;">戻る</a>
+  </form>
+</div>
+{% endblock %}

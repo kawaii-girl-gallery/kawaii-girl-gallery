@@ -1,4 +1,3 @@
-import re
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
@@ -7,37 +6,7 @@ from django.utils import timezone
 
 from config.storage import get_optimized_url
 from .models import Product
-
-
-_kakasi = None
-_reading_cache = {}
-
-
-def _reading(text):
-    """名前順に並べるための読み（ひらがな）。漢字も読みに直す（初音ミク → はつねみく）"""
-    global _kakasi
-    if text in _reading_cache:
-        return _reading_cache[text]
-    try:
-        if _kakasi is None:
-            import pykakasi
-            _kakasi = pykakasi.kakasi()
-        r = ''.join(x['hira'] for x in _kakasi.convert(text))
-    except Exception:
-        r = text
-    _reading_cache[text] = r
-    return r
-
-
-def _split_name(name):
-    """商品名からキャラ名・作品名を取り出す（管理画面のキャラ・作品ボタンと同じルール）"""
-    from .admin import name_parts_until_stop
-    parts = re.split(r'[ _　]', name)
-    char = re.sub(r'【.*?】', '', parts[0]).strip() if parts else ''
-    if not char and len(parts) > 1:
-        char = re.sub(r'【.*?】', '', parts[1]).strip()
-    work = ' '.join(name_parts_until_stop(parts[1:])).strip() if len(parts) > 1 else ''
-    return char or '不明', work or '単体作品'
+from .readings import load_dictionary, resolve, split_name, sync_new_names
 
 
 def _is_full_admin(user):
@@ -71,17 +40,26 @@ def app_home(request):
         tabs.append(('TCG', 'トレカ'))
     allowed = [code for code, _ in tabs]
 
+    # 新しいキャラ・作品は辞書に「未確認」で自動追加（管理画面で読みを直せる）
+    try:
+        sync_new_names()
+        dictionary = load_dictionary()
+    except Exception:
+        dictionary = {}
+
     products = []
     for p in Product.objects.filter(category__in=allowed, is_archived=False).order_by('-created_at'):
         if not p.image_url:
             continue
-        char, work = _split_name(p.name)
+        raw_char, raw_work = split_name(p.name)
+        char, char_kana = resolve('char', raw_char, dictionary)
+        work, work_kana = resolve('work', raw_work, dictionary)
         products.append({
             'id': p.id,
             'char': char,
             'work': work,
-            'char_kana': _reading(char),
-            'work_kana': _reading(work),
+            'char_kana': char_kana,
+            'work_kana': work_kana,
             'name': p.name,
             'price': p.price,
             'price_label': f'¥{p.price:,}',

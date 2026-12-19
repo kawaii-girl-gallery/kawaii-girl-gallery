@@ -14,7 +14,7 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.apps import apps
 from django.template.loader import render_to_string
-from .models import Product, Show_ProductList_A4, Z_Archive_A4, Show_ProductList_TCG, Z_Archive_TCG, Sale, OrderManagement
+from .models import Product, Show_ProductList_A4, Z_Archive_A4, Show_ProductList_TCG, Z_Archive_TCG, Sale, OrderManagement, NameReading
 
 # ✨ 共通CSS定義
 COMMON_STYLE = """
@@ -1341,7 +1341,7 @@ def get_app_list(self, request, app_label=None):
         final_list.append({'name': 'トレーディングカード', 'app_label': 'catalog_tcg', 'models': tcg_models, 'has_module_permission': True})
 
     if is_admin:
-        lib_models = [{'name': 'ユーザー認証', 'admin_url': '/admin/auth/user/'}, {'name': '売上ダッシュボード', 'admin_url': '/admin/sales-dashboard/'}, {'name': 'インサイト分析', 'admin_url': '/admin/analysis-sheet/'}, {'name': '注文管理', 'admin_url': '/admin/order-management/'}]
+        lib_models = [{'name': 'ユーザー認証', 'admin_url': '/admin/auth/user/'}, {'name': '売上ダッシュボード', 'admin_url': '/admin/sales-dashboard/'}, {'name': 'インサイト分析', 'admin_url': '/admin/analysis-sheet/'}, {'name': '注文管理', 'admin_url': '/admin/order-management/'}, {'name': '読みがな辞書', 'admin_url': '/admin/catalog/namereading/'}]
         if get_m('Sale'): lib_models.append(get_m('Sale'))
         final_list.append({'name': '図鑑管理', 'app_label': 'catalog_admin_custom', 'models': lib_models, 'has_module_permission': True})
     return final_list
@@ -1365,3 +1365,93 @@ if not hasattr(admin.AdminSite, 'index_original'):
 
 admin.site.site_header = mark_safe('💕 kawaii女の子図鑑')
 admin.site.index_title = '図鑑管理ダッシュボード'
+
+
+# ======================================================================
+# 読みがな辞書（アプリのキャラ別・作品別の正式名と並び順）
+# ======================================================================
+import csv
+import io as _io
+from django.http import HttpResponse
+
+
+class NameReadingCsvForm(forms.Form):
+    csv_file = forms.FileField(label='CSVファイル')
+
+
+@admin.register(NameReading)
+class NameReadingAdmin(admin.ModelAdmin):
+    list_display = ('kind', 'name', 'official_name', 'reading', 'checked', 'updated_at')
+    list_editable = ('official_name', 'reading', 'checked')
+    list_display_links = ('name',)
+    list_filter = ('checked', 'kind')
+    search_fields = ('name', 'official_name', 'reading')
+    list_per_page = 200
+    actions = ['mark_checked', 'export_csv']
+    change_list_template = 'admin/catalog/namereading_change_list.html'
+
+    def _ok(self, request):
+        return request.user.is_superuser or request.user.username == 'kawaii-girlgallery'
+    def has_module_permission(self, request): return self._ok(request)
+    def has_view_permission(self, request, obj=None): return self._ok(request)
+    def has_change_permission(self, request, obj=None): return self._ok(request)
+    def has_add_permission(self, request): return self._ok(request)
+    def has_delete_permission(self, request, obj=None): return self._ok(request)
+
+    def get_urls(self):
+        return [
+            path('import-csv/', self.admin_site.admin_view(self.import_csv), name='namereading_import_csv'),
+        ] + super().get_urls()
+
+    def changelist_view(self, request, extra_context=None):
+        from .readings import sync_new_names
+        sync_new_names()  # 新しいキャラ・作品を「未確認」で追加
+        apps.get_app_config('catalog').verbose_name = '図鑑管理'
+        return super().changelist_view(request, extra_context)
+
+    @admin.action(description='選んだものを「確認済み」にする')
+    def mark_checked(self, request, queryset):
+        queryset.update(checked=True)
+
+    @admin.action(description='選んだものをCSVでダウンロード')
+    def export_csv(self, request, queryset):
+        res = HttpResponse(content_type='text/csv; charset=utf-8-sig')
+        res['Content-Disposition'] = 'attachment; filename="name_readings.csv"'
+        w = csv.writer(res)
+        w.writerow(['種類', '商品名での表記', '正式名', '読み'])
+        for r in queryset:
+            w.writerow([r.get_kind_display(), r.name, r.official_name, r.reading])
+        return res
+
+    def import_csv(self, request):
+        """CSV（種類,商品名での表記,正式名,読み）をまとめて登録。取り込んだものは確認済みになる"""
+        from .models import ensure_namereading_table
+        ensure_namereading_table()
+        if request.method == 'POST':
+            form = NameReadingCsvForm(request.POST, request.FILES)
+            if form.is_valid():
+                raw = form.cleaned_data['csv_file'].read()
+                text = raw.decode('utf-8-sig', errors='replace')
+                kinds = {'キャラ': 'char', 'char': 'char', '作品': 'work', 'work': 'work'}
+                done = 0
+                for row in csv.reader(_io.StringIO(text)):
+                    if len(row) < 4 or row[0].strip() not in kinds:
+                        continue  # 見出し行や空行は飛ばす
+                    kind = kinds[row[0].strip()]
+                    name, official, reading = row[1].strip(), row[2].strip(), row[3].strip()
+                    if not name:
+                        continue
+                    NameReading.objects.update_or_create(
+                        kind=kind, name=name,
+                        defaults={'official_name': official, 'reading': reading, 'checked': True},
+                    )
+                    done += 1
+                return redirect('..')
+        else:
+            form = NameReadingCsvForm()
+        return render(request, 'admin/catalog/namereading_import.html', {
+            **self.admin_site.each_context(request),
+            'form': form,
+            'title': '読みがな辞書：CSVで一括登録',
+        })
+

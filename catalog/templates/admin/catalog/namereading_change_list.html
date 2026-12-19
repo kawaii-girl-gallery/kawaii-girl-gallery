@@ -1,0 +1,13 @@
+{% extends "admin/change_list.html" %}
+{% block object-tools-items %}
+  <li><a href="import-csv/" class="addlink">CSVで一括登録</a></li>
+  {{ block.super }}
+{% endblock %}
+{% block content %}
+<div style="margin:10px 0 16px; padding:12px 16px; border-radius:10px; background:#222; color:#ddd; font-size:13px; line-height:1.8;">
+  アプリの「キャラ別」「作品別」は、ここの<b>正式名</b>でまとまり、<b>読み</b>の順で並びます。<br>
+  新しいキャラ・作品は自動で「未確認」として追加されます。正式名・読みを直して「確認済み」にチェックし、下の「保存」を押してください。<br>
+  正式名が空欄のときは、商品名での表記がそのまま使われます。
+</div>
+{{ block.super }}
+{% endblock %}
