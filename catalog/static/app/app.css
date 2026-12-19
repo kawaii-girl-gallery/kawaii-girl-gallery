@@ -70,6 +70,7 @@ a { color: inherit; text-decoration: none; }
 }
 .logo::before { content: "💕"; font-size: 18px; }
 .logo span {
+  font-family: inherit;
   background: linear-gradient(to right, #ff69b4, #2684ff, #f0ad4e);  /* PC版と同じグラデーション */
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent; color: transparent;
@@ -392,3 +393,48 @@ body.sheet-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
   border-bottom: 1px solid var(--line);
 }
 .tile-row:first-child { margin-top: 0; }
+
+/* =========================================================
+   ダークテーマ（PC版の管理画面に合わせた配色）
+   <html class="theme-dark"> のときに有効
+   ========================================================= */
+.theme-dark {
+  --pink: #ff69b4;
+  --pink-soft: #2a2230;
+  --bg: #15161b;
+  --line: #2c2e38;
+  --text: #f1f1f4;
+  --sub: #9a9cab;
+  --mint: #00ffcc;
+  --a4: #ff4d94;
+  --tcg: #2684ff;
+  --card: #22242c;
+}
+.theme-dark body { background: #0b0c0f; }
+.theme-dark .app { background: var(--bg); box-shadow: none; }
+.theme-dark .app-header {
+  background: rgba(26, 28, 35, .94);
+  border-bottom: 3px solid transparent;
+  border-image: linear-gradient(to right, #ff4d94, #2684ff, #f0ad4e) 1;
+}
+.theme-dark .tab { background: var(--card); border-color: #33353f; color: var(--sub); }
+.theme-dark .tab.is-active { background: var(--pink); border-color: var(--pink); color: #fff; }
+.theme-dark .tab.is-active[data-cat="A4"] { background: var(--a4); border-color: var(--a4); }
+.theme-dark .tab.is-active[data-cat="TCG"] { background: var(--tcg); border-color: var(--tcg); }
+.theme-dark .card, .theme-dark .tile { background: var(--card); box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
+.theme-dark .card-price, .theme-dark .sheet-price, .theme-dark .cart-item-price, .theme-dark .cart-total strong { color: var(--mint); }
+.theme-dark .tile-count { background: rgba(255, 77, 148, .95); }
+.theme-dark .sort { background: var(--card); border-color: #33353f; }
+.theme-dark .back { background: var(--card); border-color: #33353f; }
+.theme-dark .nav { background: #1a1c23; border-top-color: var(--line); }
+.theme-dark .nav a.is-active { color: var(--pink); }
+.theme-dark .sheet { background: #1c1e25; }
+.theme-dark .sheet-handle { background: #3a3c46; }
+.theme-dark .sheet-backdrop { background: rgba(0, 0, 0, .65); }
+.theme-dark .cart-form input[type="text"], .theme-dark .platforms label { background: var(--card); border-color: #33353f; }
+.theme-dark .platforms label:has(input:checked) { background: #3a1f2e; border-color: var(--pink); }
+.theme-dark .btn:disabled { background: #3a3c46; color: #8a8c98; }
+.theme-dark .install { background: #23252e; box-shadow: 0 4px 16px rgba(0, 0, 0, .5); }
+.theme-dark .toast { background: rgba(255, 255, 255, .92); color: #15161b; }
+.theme-dark .tile-row { border-bottom-color: var(--line); }
+.theme-dark .card.in-cart::after { background: var(--mint); color: #0b0c0f; }
