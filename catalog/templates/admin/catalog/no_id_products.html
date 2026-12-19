@@ -44,7 +44,7 @@
     <div class="grid">
       {% for p in items %}
         <div class="item">
-          {% if p.image_url %}<img src="{{ p.optimized_image_url }}" alt="" loading="lazy">{% else %}<div class="noimg">画像なし</div>{% endif %}
+          {% if p.image_url %}<img src="{{ p.thumb_url }}" alt="" loading="lazy">{% else %}<div class="noimg">画像なし</div>{% endif %}
           <div class="meta">
             <div class="name">{{ p.name }}</div>
             <div class="sub">{% if p.category == 'TCG' %}トレカ{% else %}A4{% endif %} ・ {% if p.is_archived %}保管庫{% else %}掲載中{% endif %}</div>

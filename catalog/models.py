@@ -145,6 +145,12 @@ class Product(models.Model):
         from config.storage import get_optimized_url
         return get_optimized_url(self.image_url)
 
+    @property
+    def thumb_url(self):
+        """一覧・サムネイル用の軽い画像（幅300px に縮小して配信）"""
+        from config.storage import get_optimized_url
+        return get_optimized_url(self.image_url, 'w-300,f-auto,q-auto')
+
 
 # --- ImageKit 削除のシグナル ---
 # senderを指定しない汎用シグナル(プロキシモデル経由の削除でも発火する)

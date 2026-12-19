@@ -71,7 +71,7 @@ def app_home(request):
             'category': p.category,
             'is_new': p.created_at >= new_since,
             'thumb': get_optimized_url(p.image_url, 'w-400,f-auto,q-auto'),
-            'full': p.optimized_image_url,
+            'full': get_optimized_url(p.image_url, 'w-1080,f-auto,q-auto'),
         })
 
     return render(request, 'app/product_list.html', {
