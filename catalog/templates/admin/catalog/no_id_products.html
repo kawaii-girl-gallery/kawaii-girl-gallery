@@ -29,7 +29,7 @@
 {% block content %}
 <div class="nid">
   <h2>管理番号チェック</h2>
-  <p class="lead">商品名の最後に管理番号（英字＋数字4桁以上。例：G075650、miku003506）がない商品を表示します。<br>
+  <p class="lead">商品名の最後に管理番号（英字＋数字2桁以上。例：G075650、miku003506、miku12）がない商品を表示します。<br>
   掲載中・保管庫の両方が対象です。全体では A4ポスター {{ counts.A4 }}件 ／ トレカ {{ counts.TCG }}件 あります。</p>
 
   {% if deleted %}<div class="done">{{ deleted }}件の商品を削除しました（ImageKitの画像も削除済み）。</div>{% endif %}

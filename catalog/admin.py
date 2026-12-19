@@ -77,11 +77,11 @@ COMMON_STYLE = """
 # 商品名のルール： 「キャラ名 作品名 管理番号」
 #   ファイル名例: 鹿野千夏 アオのハコ A4 ファンアート miku003506
 #   → 商品名  : 鹿野千夏 アオのハコ miku003506
-#   ・管理番号 … 末尾の「英字＋数字」（G075650 / miku003506 など）
+#   ・管理番号 … 末尾の「英字＋数字2桁以上」（G075650 / miku003506 / miku12 など）
 #   ・STOP_WORDS を含む語が出たら、そこから後ろ（管理番号の前まで）は商品名に入れない
 # ======================================================================
-ID_RE = re.compile(r'^[A-Za-z]+\d{4,}$')
-ID_TAIL_RE = re.compile(r'([A-Za-z]+\d{4,})(?:_easel)?$', re.IGNORECASE)
+ID_RE = re.compile(r'^[A-Za-z]+\d{2,}$')
+ID_TAIL_RE = re.compile(r'([A-Za-z]+\d{2,})(?:_easel)?$', re.IGNORECASE)
 STOP_WORDS = ('同人', 'A4', 'ファンアート', 'ポスター')
 
 
@@ -1299,7 +1299,7 @@ def record_sale_view(request):
 
 
 def has_management_id(name):
-    """商品名の最後が管理番号（英字＋数字4桁以上）ならTrue"""
+    """商品名の最後が管理番号（英字＋数字2桁以上）ならTrue"""
     parts = [p for p in re.split(r'[ _　]', name or '') if p]
     return bool(parts) and bool(ID_RE.match(parts[-1]))
 
