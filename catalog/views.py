@@ -9,6 +9,26 @@ from config.storage import get_optimized_url
 from .models import Product
 
 
+_kakasi = None
+_reading_cache = {}
+
+
+def _reading(text):
+    """名前順に並べるための読み（ひらがな）。漢字も読みに直す（初音ミク → はつねみく）"""
+    global _kakasi
+    if text in _reading_cache:
+        return _reading_cache[text]
+    try:
+        if _kakasi is None:
+            import pykakasi
+            _kakasi = pykakasi.kakasi()
+        r = ''.join(x['hira'] for x in _kakasi.convert(text))
+    except Exception:
+        r = text
+    _reading_cache[text] = r
+    return r
+
+
 def _split_name(name):
     """商品名からキャラ名・作品名を取り出す（管理画面のキャラ・作品ボタンと同じルール）"""
     from .admin import name_parts_until_stop
@@ -60,6 +80,8 @@ def app_home(request):
             'id': p.id,
             'char': char,
             'work': work,
+            'char_kana': _reading(char),
+            'work_kana': _reading(work),
             'name': p.name,
             'price': p.price,
             'price_label': f'¥{p.price:,}',

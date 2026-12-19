@@ -382,3 +382,13 @@ body.sheet-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
 .back svg { width: 18px; height: 18px; }
 .subhead-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .subhead-count { font-size: 12px; color: var(--sub); white-space: nowrap; }
+
+/* 名前順のときの「あ」「か」…の見出し */
+.tile-row {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  padding: 2px 4px;
+  font-size: 13px; font-weight: 800; color: var(--pink);
+  border-bottom: 1px solid var(--line);
+}
+.tile-row:first-child { margin-top: 0; }

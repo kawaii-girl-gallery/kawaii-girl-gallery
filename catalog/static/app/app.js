@@ -190,6 +190,17 @@
   const scrollMemo = {};
   let lastHash = null;
 
+  // 五十音の行（あ・か・さ…）
+  const ROWS = [['あ', 'ぁ', 'お'], ['か', 'か', 'ご'], ['さ', 'さ', 'ぞ'], ['た', 'た', 'ど'], ['な', 'な', 'の'],
+    ['は', 'は', 'ぽ'], ['ま', 'ま', 'も'], ['や', 'ゃ', 'よ'], ['ら', 'ら', 'ろ'], ['わ', 'ゎ', 'ゖ']];
+  const ROWS_RE = /^[ぁ-ゖ]/;
+  const kanaRow = (kana) => {
+    const ch = kana.charAt(0);
+    if (ch === 'ゔ') return 'あ';
+    for (const [label, from, to] of ROWS) if (ch >= from && ch <= to) return label;
+    return '英数字・その他';
+  };
+
   const parseHash = () => {
     const h = decodeURIComponent(location.hash.slice(1));
     const i = h.indexOf('/');
@@ -212,15 +223,33 @@
       const groups = new Map();
       inCat.forEach((c) => {
         const k = c.dataset[mode];
-        if (!groups.has(k)) groups.set(k, { name: k, count: 0, img: c.dataset.img });
+        if (!groups.has(k)) groups.set(k, { name: k, kana: c.dataset[mode + 'Kana'] || k, count: 0, img: c.dataset.img });
         groups.get(k).count++;
       });
       const list = Array.from(groups.values());
-      if (sortMode === 'count') list.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ja'));
-      else list.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+      const byKana = (a, b) => {
+        // ひらがなで始まる名前を先に、英数字などは最後に
+        const ra = ROWS_RE.test(a.kana) ? 0 : 1, rb = ROWS_RE.test(b.kana) ? 0 : 1;
+        if (ra !== rb) return ra - rb;
+        return a.kana < b.kana ? -1 : a.kana > b.kana ? 1 : 0;
+      };
+      if (sortMode === 'count') list.sort((a, b) => b.count - a.count || byKana(a, b));
+      else list.sort(byKana);
 
       tileGrid.innerHTML = '';
+      let lastRow = null;
       list.forEach((g) => {
+        if (sortMode === 'name') {
+          // 名前順のときは「あ」「か」「さ」…の見出しを入れる
+          const row = kanaRow(g.kana);
+          if (row !== lastRow) {
+            const h = document.createElement('p');
+            h.className = 'tile-row';
+            h.textContent = row;
+            tileGrid.appendChild(h);
+            lastRow = row;
+          }
+        }
         const t = document.createElement('button');
         t.type = 'button';
         t.className = 'tile';

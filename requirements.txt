@@ -18,3 +18,4 @@ cloudinary==1.42.1
 django-cloudinary-storage==0.3.0
 requests==2.32.3
 imagekitio==3.2.0
+pykakasi==2.3.0
