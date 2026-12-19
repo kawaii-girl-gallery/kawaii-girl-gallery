@@ -172,6 +172,7 @@
     const tile = e.target.closest('.tile');
     if (tile) { location.hash = tile.dataset.mode + '/' + encodeURIComponent(tile.dataset.key); return; }
     if (e.target.closest('[data-open-cart]') && cartSheet) { renderCart(); openSheet(cartSheet); return; }
+    if (e.target.closest('[data-open-guide]')) { const g = $('#guide'); if (g) openSheet(g); return; }
     if (e.target.closest('[data-close]')) closeSheet();
   });
 

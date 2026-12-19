@@ -438,3 +438,51 @@ body.sheet-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
 .theme-dark .toast { background: rgba(255, 255, 255, .92); color: #15161b; }
 .theme-dark .tile-row { border-bottom-color: var(--line); }
 .theme-dark .card.in-cart::after { background: var(--mint); color: #0b0c0f; }
+
+/* =========================================================
+   ご利用ガイド
+   ========================================================= */
+.app-header { position: sticky; }
+.guide-btn {
+  position: absolute; right: 12px;
+  top: calc(var(--safe-top) + (var(--header-h) - 30px) / 2);
+  width: 30px; height: 30px; border-radius: 15px;
+  border: 1.5px solid var(--pink); color: var(--pink);
+  font-size: 15px; font-weight: 800; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+}
+.guide-body { padding: 4px 18px 0; }
+.guide-title { font-size: 18px; font-weight: 800; text-align: center; margin-bottom: 6px; }
+.guide-h { margin: 18px 0 10px; font-size: 14px; font-weight: 800; color: var(--pink); }
+.steps { list-style: none; counter-reset: step; }
+.steps li {
+  position: relative; counter-increment: step;
+  padding: 0 0 14px 40px; min-height: 28px;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 28px; height: 28px; border-radius: 14px;
+  background: var(--pink); color: #fff;
+  font-size: 14px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.steps li:not(:last-child)::after {
+  content: ""; position: absolute; left: 13px; top: 30px; bottom: 2px;
+  width: 2px; background: var(--line);
+}
+.steps b { display: block; font-size: 14px; line-height: 1.5; }
+.steps span { display: block; margin-top: 2px; font-size: 12px; line-height: 1.6; color: var(--sub); }
+.faq dt {
+  position: relative; padding-left: 22px;
+  font-size: 13px; font-weight: 700; line-height: 1.6;
+}
+.faq dt::before { content: "Q"; position: absolute; left: 0; color: var(--pink); font-weight: 800; }
+.faq dd {
+  position: relative; padding: 2px 0 12px 22px; margin: 0 0 12px;
+  font-size: 12px; line-height: 1.7; color: var(--sub);
+  border-bottom: 1px solid var(--line);
+}
+.faq dd::before { content: "A"; position: absolute; left: 0; color: var(--tcg, #2684ff); font-weight: 800; }
+.faq dd:last-child { border-bottom: 0; }
+.theme-dark .guide-btn { border-color: var(--pink); color: var(--pink); }

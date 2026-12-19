@@ -27,6 +27,7 @@
   <div class="app">
     <header class="app-header">
       <a href="/app/" class="logo"><span>kawaii女の子図鑑</span></a>
+      <button type="button" class="guide-btn" data-open-guide aria-label="ご利用ガイド">？</button>
     </header>
     {% block content %}{% endblock %}
   </div>
@@ -62,6 +63,40 @@
     <button class="install-close" id="install-close" aria-label="閉じる">×</button>
   </div>
   <div class="toast" id="toast"></div>
+
+  {# ご利用ガイド #}
+  <div class="sheet guide" id="guide" role="dialog" aria-modal="true">
+    <div class="sheet-handle" data-close></div>
+    <div class="guide-body">
+      <h2 class="guide-title">ご利用ガイド</h2>
+
+      <h3 class="guide-h">お迎えの流れ</h3>
+      <ol class="steps">
+        <li><b>気に入った子をカートへ</b><span>商品をタップして「カートに入れる」を押します。</span></li>
+        <li><b>お名前とマーケットを選んで「お迎えする」</b><span>メルカリかラクマを選びます。この時点ではお支払いは発生しません。</span></li>
+        <li><b>お迎え証明書を保存</b><span>注文番号が表示されます。「画像で保存」かスクリーンショットで控えてください。</span></li>
+        <li><b>24時間以内に専用出品</b><span>ご指定のマーケットに「〇〇様専用」で出品します。</span></li>
+        <li><b>注文番号で検索して購入</b><span>マーケットで注文番号を検索し、専用出品からご購入ください。</span></li>
+        <li><b>1〜2日で発送</b><span>ご購入の確認後、1〜2日で発送します。</span></li>
+      </ol>
+
+      <h3 class="guide-h">よくあるご質問</h3>
+      <dl class="faq">
+        <dt>出品ページの画像が商品と違います</dt>
+        <dd>マーケットの出品画像はダミー画像です。お届けするのは、お迎え証明書に記載の商品です。</dd>
+        <dt>お支払いはどこでしますか？</dt>
+        <dd>ご指定のマーケット（メルカリ・ラクマ）でのお支払いになります。このサイトでのお支払いはありません。</dd>
+        <dt>専用出品はいつまで残りますか？</dt>
+        <dd>ご購入いただくまで、そのまま残しておきます。</dd>
+        <dt>キャンセルや変更はできますか？</dt>
+        <dd>お迎え後のキャンセル・変更はお受けしておりません。お迎えの前に、商品をよくご確認ください。</dd>
+        <dt>発送までどのくらいかかりますか？</dt>
+        <dd>ご購入から1〜2日で発送します。</dd>
+      </dl>
+
+      <button type="button" class="btn" data-close>閉じる</button>
+    </div>
+  </div>
 
   <script src="{% static 'app/app.js' %}" defer></script>
 </body>
